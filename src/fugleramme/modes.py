@@ -393,7 +393,7 @@ def token(key: tuple) -> str:
 
 def render(ctx: Context) -> Image.Image:
     page = mode_of(ctx.mode).render(ctx)
-    return draw_weather(page, ctx.weather) if ctx.weather is not None else page
+    return draw_weather(page, ctx.weather, ctx.margin) if ctx.weather is not None else page
 
 
 def subjects(ctx: Context) -> list[str]:
