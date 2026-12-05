@@ -98,3 +98,12 @@ A bird the station has never heard before gets a star (★) after its name for i
 | Numbered key | Numbered key, two languages | Numbered key, tall page |
 | :---: | :---: | :---: |
 | ![The same birds numbered, with the names listed on the right](assets/names-key.jpg) | ![The same birds numbered, with English and scientific names listed on the right](assets/names-key-two.jpg) | ![The same birds numbered, with the names listed below](assets/names-key-portrait.jpg) |
+
+### Weather
+
+**Show the forecast strip** adds the current temperature and the next four hourly
+temperatures along the bottom of the page. It uses the location configured in
+BirdNET-Go and gets the forecast from [Open-Meteo](https://open-meteo.com/).
+The listening Pi's CPU temperature appears beside it when BirdNET-Go's system
+temperature endpoint is available. Forecast temperatures use °F; the Pi's CPU
+temperature uses °C.

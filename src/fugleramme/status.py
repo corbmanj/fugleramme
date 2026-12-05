@@ -9,11 +9,15 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from PIL import Image
 
 from .settings import Settings
 from .wifi import State as WifiState
+
+if TYPE_CHECKING:
+    from .weather import Snapshot
 
 # The panel page as dithered, and the rotation it hangs at.
 Frame = tuple[Image.Image, int]
@@ -57,6 +61,7 @@ class Status:
     rendered_at: datetime | None = None
     # For /frame.e6.
     frame: Frame | None = None
+    weather: Snapshot | None = None
     push_error: str | None = None
     # Update state: the admin view writes `requested`, the loop does the work.
     update_available: str | None = None

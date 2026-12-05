@@ -3,8 +3,8 @@
    that need one are always rendered with their declarations, and disabled
    without one, so a save then leaves the stored values alone. #}
 {% from "macros.html" import options, checkbox, hint %}
-{% macro slider(field, caption, value) -%}
-<label><span><span class="caption">{{ caption }}</span> <small>{{ value }}%</small></span><input type="range" name="{{ field }}" min="0" max="{{ MARGIN_CEILING }}" step="1" value="{{ value }}"></label>
+{% macro slider(field, caption, value, ceiling=MARGIN_CEILING) -%}
+<label><span><span class="caption">{{ caption }}</span> <small>{{ value }}%</small></span><input type="range" name="{{ field }}" min="0" max="{{ ceiling }}" step="1" value="{{ value }}"></label>
 {%- endmacro %}
 {% set lock = "The web view takes the panel's shape and rotation." %}
 {% set lock_off = lock ~ " Only available with an Inky Impression panel connected or the external e-ink panel enabled." %}
@@ -17,7 +17,10 @@
   </div>
   <div id="margin-edges"{{ flags(hidden=not panel) }}>
     {% for edge, value in edges %}
-    {{ slider("margin_" ~ edge, edge|title, value) }}
+    {{ slider(
+      "margin_" ~ edge, edge|title, value,
+      RIGHT_MARGIN_CEILING if edge == page_right_glass_edge else MARGIN_CEILING
+    ) }}
     {% endfor %}
   </div>
   <div id="margin-one">{{ slider("margin", "All edges", settings.margin) }}</div>

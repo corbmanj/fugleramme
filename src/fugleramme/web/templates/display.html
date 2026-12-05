@@ -22,6 +22,12 @@
   </div>
 </div>
 
+<div class="card">
+  <h2>Weather</h2>
+  {% call checkbox("show_weather", settings.show_weather, disabled=settings.detector_kind != BIRDNET_GO, declared=true) %}Show the forecast strip {{ hint("Shows the current temperature and the next four hours at the BirdNET-Go location, plus the listening Pi's CPU temperature. Weather comes from Open-Meteo; its forecast request includes the BirdNET-Go coordinates.") }}{% endcall %}
+  {% if settings.detector_kind != BIRDNET_GO %}<p class="note">Available when the frame uses BirdNET-Go.</p>{% endif %}
+</div>
+
 {# How the collage packs its birds (#47), and whether one takes the middle (#185). #}
 <div class="card" id="layout">
   <h2>Layout {{ hint(layout_hint) }}</h2>

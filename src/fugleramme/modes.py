@@ -34,7 +34,9 @@ from .render.collage import KEY_LIMIT, NO_LIMIT, gather_entries, render_collage,
 from .render.page import NEW, Edges, day_ordinal
 from .render.plate import effective_margin, render_plate
 from .render.setup import setup_page
+from .render.weather import FOOTER_SHARE, draw as draw_weather
 from .source import Source, Species
+from .weather import Snapshot
 
 if TYPE_CHECKING:
     from .settings import Settings
@@ -70,6 +72,7 @@ class Context:
     spotlight: bool
     margin: Edges  # of the short side; the settings are percents
     textured: bool = True
+    weather: Snapshot | None = None
 
     def perches(self):
         return perches_for(self.images_dir, self.style)
@@ -88,9 +91,13 @@ def context(
     resolution: tuple[int, int],
     textured: bool = True,
     panel: bool = False,
+    weather: Snapshot | None = None,
 ) -> Context:
     """`panel`: the page is the panel's or follows it, and takes its edges."""
     keyed = settings.show_names and settings.name_key
+    margins = settings.margins(panel)
+    if settings.show_weather and weather is not None:
+        margins = (*margins[:2], margins[2] + round(FOOTER_SHARE * 100), margins[3])
     return Context(
         mode=settings.mode,
         source=source,
@@ -108,8 +115,9 @@ def context(
         ranking=settings.ranking,
         layout=settings.layout,
         spotlight=settings.spotlight,
-        margin=Edges(*(m / 100 for m in settings.margins(panel))),
+        margin=Edges(*(m / 100 for m in margins)),
         textured=textured,
+        weather=weather if settings.show_weather else None,
     )
 
 
@@ -362,6 +370,7 @@ def state_key(ctx: Context) -> tuple:
         # Each bird's plate is picked again overnight, so the page redraws then.
         ctx.day,
         _marked(ctx),
+        ctx.weather.hour_key if ctx.weather else None,
         mode.key(ctx),
     )
 
@@ -383,7 +392,8 @@ def token(key: tuple) -> str:
 
 
 def render(ctx: Context) -> Image.Image:
-    return mode_of(ctx.mode).render(ctx)
+    page = mode_of(ctx.mode).render(ctx)
+    return draw_weather(page, ctx.weather) if ctx.weather is not None else page
 
 
 def subjects(ctx: Context) -> list[str]:

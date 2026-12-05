@@ -20,7 +20,7 @@ import threading
 import time
 from dataclasses import replace
 
-from . import __version__, buttons, languages, modes, taxa, updates, wifi
+from . import __version__, buttons, languages, modes, taxa, updates, weather, wifi
 from .api import Configured
 from .config import Config
 from .languages import namer
@@ -169,6 +169,12 @@ def run(config: Config) -> None:
     # Per-bird picks, unread since the pick went by day (#302). Remove after 2027-01-21.
     (config.config_path.parent / "artwork.json").unlink(missing_ok=True)
     status = Status()
+    weather_stop = threading.Event()
+    threading.Thread(
+        target=weather.watch,
+        args=(source, status, lambda: store.get().show_weather, weather_stop),
+        daemon=True,
+    ).start()
 
     setup = _wifi_setup(config.port, store, status)
     server = serve(
@@ -245,6 +251,7 @@ def run(config: Config) -> None:
             size,
             textured=False,
             panel=panel is not None or settings.external_panel,
+            weather=status.weather,
         )
         try:
             last_artless = _log_artless(ctx, last_artless)

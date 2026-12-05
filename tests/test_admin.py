@@ -397,6 +397,7 @@ def test_the_margin_offers_each_edge_while_there_is_a_panel(tmp_path, source):
     page = _page(tmp_path, source(), **unlocked)
     assert "margin_lock" in _declared(page) and 'name="margin_lock">' in page
     assert 'name="margin_top" min="0" max="25" step="1" value="12"' in page
+    assert 'name="margin_right" min="0" max="50" step="1" value="6"' in page
     assert 'name="margin_left" min="0" max="25" step="1" value="6"' in page
     assert '<div id="margin-edges">' in page
     # Rendered all the same, for settings.js to offer once the external panel is ticked.

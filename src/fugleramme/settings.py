@@ -91,8 +91,10 @@ REFRESH_OPTIONS = (
 )
 
 
-# A quarter off each edge already leaves half the page, so margin stops here.
+# A quarter off each edge already leaves half the page; the right edge can take half.
 MARGIN_CEILING = 25
+RIGHT_MARGIN_CEILING = 50
+PAGE_RIGHT_GLASS_EDGE = {0: "right", 90: "top", 180: "left", 270: "bottom"}
 
 
 def lookback_order(hours: float) -> float:
@@ -139,6 +141,7 @@ class Settings:
     # The collage with the latest bird drawn large in the middle (#185).
     spotlight: bool = False
     auto_update: bool = False
+    show_weather: bool = False
     show_names: bool = True
     # Numbers on the birds and the names in a key beside them, poster style.
     name_key: bool = False
@@ -244,10 +247,10 @@ def _as_int(value, default: int, lo: int, hi: int) -> int:
         return default
 
 
-def _as_edge(value, default: int | None) -> int | None:
+def _as_edge(value, default: int | None, ceiling: int = MARGIN_CEILING) -> int | None:
     """Like `_as_int`, but the default may be None."""
     try:
-        return max(0, min(MARGIN_CEILING, int(value)))
+        return max(0, min(ceiling, int(value)))
     except (TypeError, ValueError):
         return default
 
@@ -375,16 +378,33 @@ def _coerce(raw: dict, base: Settings | None = None) -> Settings:
         refresh_minutes=_as_int(raw.get("refresh_minutes"), d.refresh_minutes, 0, 24 * 60),
         margin=_as_int(raw.get("margin"), d.margin, 0, MARGIN_CEILING),
         margin_lock=_as_bool(raw.get("margin_lock"), d.margin_lock),
-        margin_top=_as_edge(raw.get("margin_top"), d.margin_top),
-        margin_right=_as_edge(raw.get("margin_right"), d.margin_right),
-        margin_bottom=_as_edge(raw.get("margin_bottom"), d.margin_bottom),
-        margin_left=_as_edge(raw.get("margin_left"), d.margin_left),
+        margin_top=_as_edge(
+            raw.get("margin_top"),
+            d.margin_top,
+            RIGHT_MARGIN_CEILING if PAGE_RIGHT_GLASS_EDGE[rotation] == "top" else MARGIN_CEILING,
+        ),
+        margin_right=_as_edge(
+            raw.get("margin_right"),
+            d.margin_right,
+            RIGHT_MARGIN_CEILING if PAGE_RIGHT_GLASS_EDGE[rotation] == "right" else MARGIN_CEILING,
+        ),
+        margin_bottom=_as_edge(
+            raw.get("margin_bottom"),
+            d.margin_bottom,
+            RIGHT_MARGIN_CEILING if PAGE_RIGHT_GLASS_EDGE[rotation] == "bottom" else MARGIN_CEILING,
+        ),
+        margin_left=_as_edge(
+            raw.get("margin_left"),
+            d.margin_left,
+            RIGHT_MARGIN_CEILING if PAGE_RIGHT_GLASS_EDGE[rotation] == "left" else MARGIN_CEILING,
+        ),
         species_limit=_as_int(raw.get("species_limit"), d.species_limit, NO_LIMIT, LIMIT_CEILING),
         ranking=_one_of(str(raw.get("ranking", d.ranking)), RANKINGS, d.ranking),
         style=_style(raw, d.style),
         layout=_one_of(str(raw.get("layout", d.layout)), LAYOUTS, d.layout),
         spotlight=_as_bool(raw.get("spotlight"), d.spotlight),
         auto_update=_as_bool(raw.get("auto_update"), d.auto_update),
+        show_weather=_as_bool(raw.get("show_weather"), d.show_weather),
         show_names=_as_bool(raw.get("show_names"), d.show_names),
         name_key=_as_bool(raw.get("name_key"), d.name_key),
         # A primary language is required: an empty pick means the scientific name.
