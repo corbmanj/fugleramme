@@ -79,9 +79,9 @@ bird isn't a change to the software, so it rides along in the next release witho
 
 ## Artwork
 
-Half the point of this project is showing off amazing public-domain natural-history illustration, so every bird has to be cut from a real plate. Nothing AI-generated, and no scan its source says was restored or upscaled with AI.
+Half the point of this project is showing off amazing public-domain natural-history illustration, so every bird has to be cut from a real plate. Bird illustrations must not be generated or taken from scans restored or upscaled with AI. Generated artwork is welcome for the interface, including weather icons and decorative backgrounds.
 
-Retouching uses conventional tools - masking, levels, cloning the plate's own strokes - whether you or an agent runs them. A generative image model may only fill a small, masked spot of actual damage, like a hole or a stain, and the PR must disclose it. If the damage is too big for that, choose another plate.
+When retouching a bird plate, use conventional tools - masking, levels, cloning the plate's own strokes. A generative image model may only fill a small, masked spot of actual damage, like a hole or a stain, and the PR must disclose it. If the damage is too big for that, choose another plate.
 
 | Fine | Not fine |
 |---|---|

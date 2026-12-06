@@ -30,6 +30,7 @@ class Hour:
     label: str
     temperature: float
     code: int
+    is_day: bool = True
 
 
 @dataclass(frozen=True)
@@ -63,8 +64,8 @@ def fetch(source: Configured) -> Snapshot | None:
         {
             "latitude": latitude,
             "longitude": longitude,
-            "current": "temperature_2m,weather_code",
-            "hourly": "temperature_2m,weather_code",
+            "current": "temperature_2m,weather_code,is_day",
+            "hourly": "temperature_2m,weather_code,is_day",
             "temperature_unit": "fahrenheit",
             "timezone": "auto",
             "forecast_days": 2,
@@ -109,12 +110,18 @@ def _parse(payload: dict, cpu_celsius: float | None) -> Snapshot:
     current = payload["current"]
     hourly = payload["hourly"]
     current_time = current["time"]
-    current_hour = Hour("NOW", float(current["temperature_2m"]), int(current["weather_code"]))
+    current_hour = Hour(
+        "NOW",
+        float(current["temperature_2m"]),
+        int(current["weather_code"]),
+        bool(current["is_day"]),
+    )
     times = hourly["time"]
     temperatures = hourly["temperature_2m"]
     codes = hourly["weather_code"]
+    daylight = hourly["is_day"]
     future = tuple(
-        Hour(_label(stamp), float(temperatures[i]), int(codes[i]))
+        Hour(_label(stamp), float(temperatures[i]), int(codes[i]), bool(daylight[i]))
         for i, stamp in enumerate(times)
         if stamp > current_time
     )[:4]
