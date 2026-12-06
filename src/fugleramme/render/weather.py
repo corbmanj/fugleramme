@@ -10,7 +10,7 @@ from ..weather import Snapshot
 from .fonts import FONTS_DIR
 from .page import Edges
 
-FOOTER_SHARE = 0.44
+FOOTER_SHARE = 0.25
 _PANEL = (18, 43, 27)
 _EDGE = (218, 226, 188)
 _TEXT = (250, 248, 235)
@@ -48,8 +48,8 @@ def draw(page: Image.Image, weather: Snapshot, margin: Edges) -> Image.Image:
     items = (weather.current, *weather.forecast)
     slot_width = (card_right - card_left) / 6
     label_font = max(10, min(round(short * 0.018), round(slot_width * 0.15)))
-    temp_font = max(13, min(round(short * 0.034), round(slot_width * 0.22)))
-    icon_size = max(18, round(min(round(card_height * 0.47), round(slot_width * 0.58)) * 0.8))
+    temp_font = max(13, min(round(short * 0.026), round(slot_width * 0.18)))
+    icon_size = max(18, round(min(round(card_height * 0.33), round(slot_width * 0.58)) * 0.8))
 
     for index, item in enumerate(items):
         center = card_left + round(slot_width * (index + 0.5))
@@ -58,7 +58,7 @@ def draw(page: Image.Image, weather: Snapshot, margin: Edges) -> Image.Image:
         _temperature(
             draw,
             center,
-            card_top + round(card_height * 0.73),
+            card_top + round(card_height * 0.70),
             f"{item.temperature:.0f}",
             "F",
             temp_font,
@@ -94,7 +94,7 @@ def draw(page: Image.Image, weather: Snapshot, margin: Edges) -> Image.Image:
     _temperature(
         draw,
         cpu_center,
-        card_top + round(card_height * 0.70),
+        card_top + round(card_height * 0.67),
         f"{cpu:.0f}" if cpu is not None else "--",
         "C",
         temp_font,
