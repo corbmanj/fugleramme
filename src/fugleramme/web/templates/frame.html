@@ -46,6 +46,8 @@
     <select name="rotation">{{ options(rotations, settings.rotation) }}</select></label>
   <label><span>Refresh {{ hint("How long the panel holds a page before new birds may change it") }}</span>
     <select name="refresh_minutes">{{ options(refreshes, settings.refresh_minutes) }}</select></label>
+  <label><span>Paper tone {{ hint("Choose the background's warmth. Cooler uses the panel's white; pale feathers may blend in more. Warmer may show a little yellow on the panel.") }}</span>
+    <select name="paper_tone">{{ options(paper_tones, settings.paper_tone) }}</select></label>
 </div>
 
 <div class="card">

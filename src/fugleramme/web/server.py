@@ -45,7 +45,7 @@ from ..languages import namer
 from ..panel import Panel, resolution_of, to_glass
 from ..render.fonts import cut
 from ..render.page import banded
-from ..render.paper import paper_tile
+from ..render.paper import PANEL_PAPER, PANEL_PAPER_TONES, paper_tile
 from ..settings import Settings, SettingsStore, merged
 from ..source import Source, Unavailable
 from ..status import MAT_TEST_SECONDS, Frame, MatTest, Status, under_test
@@ -111,9 +111,9 @@ def _title_font() -> bytes:
 
 
 @functools.cache
-def paper_png() -> bytes:
+def paper_png(panel_paper: tuple[int, int, int] = PANEL_PAPER) -> bytes:
     buffer = io.BytesIO()
-    paper_tile().save(buffer, format="PNG")
+    paper_tile(panel_paper).save(buffer, format="PNG")
     return buffer.getvalue()
 
 
@@ -563,7 +563,8 @@ def make_handler(
             )
 
         def _paper(self):
-            self._send_cached(paper_png(), "image/png")
+            panel_paper = PANEL_PAPER_TONES[store.get().paper_tone]
+            self._send_cached(paper_png(panel_paper), "image/png")
 
         def _title(self):
             self._send_cached(_title_font(), "font/ttf")

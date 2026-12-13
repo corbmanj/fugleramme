@@ -34,6 +34,7 @@ from .modes import DEFAULT_MODE, MODES
 from .render.collage import DEFAULT_MARGIN, DEFAULT_RANKING, NO_LIMIT, RANKINGS
 from .render.fonts import DEFAULT_FONT, DEFAULT_LABEL_SIZE, FONTS, LABEL_SIZES
 from .render.packing import DEFAULT_LAYOUT, LAYOUTS
+from .render.paper import DEFAULT_PANEL_PAPER_TONE, PANEL_PAPER_TONES
 from .source import (
     BIRDNET_GO,
     BIRDWEATHER,
@@ -122,6 +123,7 @@ class Settings:
     external_panel_size: str = SAME_AS_INKY
     lookback_hours: float = 24
     refresh_minutes: int = 0
+    paper_tone: str = DEFAULT_PANEL_PAPER_TONE
     # The collage's own default, as a percent.
     margin: int = round(DEFAULT_MARGIN * 100)
     # The panel's edges while unlocked, on the glass unrotated. None follows `margin`.
@@ -376,6 +378,9 @@ def _coerce(raw: dict, base: Settings | None = None) -> Settings:
         ),
         lookback_hours=_as_hours(raw.get("lookback_hours"), d.lookback_hours),
         refresh_minutes=_as_int(raw.get("refresh_minutes"), d.refresh_minutes, 0, 24 * 60),
+        paper_tone=_one_of(
+            str(raw.get("paper_tone", d.paper_tone)), PANEL_PAPER_TONES, d.paper_tone
+        ),
         margin=_as_int(raw.get("margin"), d.margin, 0, MARGIN_CEILING),
         margin_lock=_as_bool(raw.get("margin_lock"), d.margin_lock),
         margin_top=_as_edge(

@@ -59,11 +59,11 @@ def _boost(rgb: np.ndarray) -> np.ndarray:
     return _PIVOT + (rgb * _LIFT - _PIVOT) * _CONTRAST
 
 
-def _pop(image: Image.Image) -> Image.Image:
+def _pop(image: Image.Image, panel_paper: tuple[int, int, int]) -> Image.Image:
     """Darken the birds so pale plumage takes ink. The paper and the halos keep
     their tone, or the halos would ring the birds."""
     rgb = np.asarray(image.convert("RGB"), np.float64)
-    paper = np.array(PANEL_PAPER, np.float64)
+    paper = np.array(panel_paper, np.float64)
     dist = np.linalg.norm(rgb - paper, axis=2)
     halo = _reach(dist <= 1, dist <= _HALO, _HALO_REACH) > 0
     keep = np.maximum(np.exp(-dist / _FADE), halo)[..., None]
@@ -71,9 +71,11 @@ def _pop(image: Image.Image) -> Image.Image:
     return Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8))
 
 
-def dither(image: Image.Image) -> Image.Image:
+def dither(image: Image.Image, panel_paper: tuple[int, int, int] = PANEL_PAPER) -> Image.Image:
     """Quantize an RGB image to the 6-color panel palette (returns mode "P")."""
-    return _pop(image).quantize(palette=_palette_image(), dither=Image.Dither.FLOYDSTEINBERG)
+    return _pop(image, panel_paper).quantize(
+        palette=_palette_image(), dither=Image.Dither.FLOYDSTEINBERG
+    )
 
 
 def monochrome(image: Image.Image) -> Image.Image:

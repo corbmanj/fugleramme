@@ -133,9 +133,16 @@ def _label(stamp: str) -> str:
     return hour.removeprefix("0")
 
 
-def watch(source: Configured, status: Status, enabled: Callable[[], bool], stop: Event) -> None:
+def watch(
+    source: Configured,
+    status: Status,
+    enabled: Callable[[], bool],
+    stop: Event,
+    first_fetch: Event,
+) -> None:
     """Refresh weather outside the render loop; keep the last usable page data."""
     next_fetch = 0.0
+    fetched = False
     while not stop.is_set():
         if enabled() and monotonic() >= next_fetch:
             try:
@@ -143,5 +150,9 @@ def watch(source: Configured, status: Status, enabled: Callable[[], bool], stop:
                     status.weather = snapshot
             except Exception:
                 log.warning("Could not read weather or listening Pi temperature", exc_info=True)
+            finally:
+                if not fetched:
+                    first_fetch.set()
+                    fetched = True
             next_fetch = monotonic() + _WEATHER_SECONDS
         stop.wait(5)

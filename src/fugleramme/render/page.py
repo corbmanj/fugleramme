@@ -251,7 +251,11 @@ def day_ordinal() -> int:
 
 
 def draw_perch(
-    canvas: Image.Image, perches: Sequence[Path], day: int, textured: bool = True
+    canvas: Image.Image,
+    perches: Sequence[Path],
+    day: int,
+    textured: bool = True,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
 ) -> None:
     """Nothing to show: a single empty perch, centered on the paper page."""
     if not perches:
@@ -262,14 +266,18 @@ def draw_perch(
     target = int(min(canvas.width, canvas.height) * _PERCH_FILL)
     fitted = fit(perch, (target, target))
     origin = ((canvas.width - fitted.width) // 2 - PAD, (canvas.height - fitted.height) // 2 - PAD)
-    proc = process_sprite(fitted, origin, textured=textured)
+    proc = process_sprite(fitted, origin, textured=textured, panel_paper=panel_paper)
     canvas.paste(proc, origin, proc)
 
 
-def blank(resolution: tuple[int, int], textured: bool) -> Image.Image:
+def blank(
+    resolution: tuple[int, int],
+    textured: bool,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
+) -> Image.Image:
     """An empty sheet: grained for the web, flat for the panel, whose dither
     would otherwise turn the grain into noise."""
     width, height = resolution
     if textured:
-        return paper_texture(width, height)
-    return Image.new("RGB", (width, height), PANEL_PAPER)
+        return paper_texture(width, height, panel_paper)
+    return Image.new("RGB", (width, height), panel_paper)

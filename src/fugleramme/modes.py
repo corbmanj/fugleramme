@@ -32,6 +32,7 @@ from .names import drawable_keys, image_for, normalize, perches_for, resolve
 from .render import fonts
 from .render.collage import KEY_LIMIT, NO_LIMIT, gather_entries, render_collage, selected_species
 from .render.page import NEW, Edges, day_ordinal
+from .render.paper import PANEL_PAPER, PANEL_PAPER_TONES
 from .render.plate import effective_margin, render_plate
 from .render.setup import setup_page
 from .render.weather import FOOTER_SHARE, draw as draw_weather
@@ -73,6 +74,7 @@ class Context:
     margin: Edges  # of the short side; the settings are percents
     textured: bool = True
     weather: Snapshot | None = None
+    panel_paper: tuple[int, int, int] = PANEL_PAPER
 
     def perches(self):
         return perches_for(self.images_dir, self.style)
@@ -118,6 +120,7 @@ def context(
         margin=Edges(*(m / 100 for m in margins)),
         textured=textured,
         weather=weather if settings.show_weather else None,
+        panel_paper=PANEL_PAPER_TONES[settings.paper_tone],
     )
 
 
@@ -193,6 +196,7 @@ def _plate(ctx: Context, name: str | None, note: str = "", art: Path | None = No
         ctx.label_size,
         ctx.perches(),
         margin=ctx.margin,
+        panel_paper=ctx.panel_paper,
     )
 
 
@@ -252,6 +256,7 @@ def _collage(ctx: Context) -> Image.Image:
         ctx.margin,
         ctx.name_key,
         spotlit,
+        panel_paper=ctx.panel_paper,
     )
 
 
@@ -359,6 +364,7 @@ def state_key(ctx: Context) -> tuple:
         ctx.mode,
         ctx.style,
         ctx.resolution,
+        ctx.panel_paper,
         ctx.show_names,
         ctx.font_key,
         ctx.label_size,

@@ -20,6 +20,17 @@ TARGET_PAPER = (242, 237, 226)
 # quantises flat - and so does any bird brighter than it. Toned off the palette
 # white, the dither stipples the page and leaves white plumage bare. See #138.
 PANEL_PAPER = (233, 225, 202)
+DEFAULT_PANEL_PAPER_TONE = "default"
+PANEL_PAPER_TONES = {
+    "warm": (226, 212, 180),
+    DEFAULT_PANEL_PAPER_TONE: PANEL_PAPER,
+    "cool": (255, 255, 255),
+}
+PANEL_PAPER_OPTIONS = (
+    ("warm", "Warmer"),
+    (DEFAULT_PANEL_PAPER_TONE, "Current (default)"),
+    ("cool", "Cooler (white)"),
+)
 FEATHER = 5  # gaussian blur sigma (px)
 PAD = 16  # transparent margin for the feather to bleed into
 TILE = 512  # px, repeated by kiosk.html too
@@ -50,19 +61,36 @@ def _tile() -> np.ndarray:
     return np.clip(tex, 0, 255).astype(np.uint8)
 
 
-def paper_tile() -> Image.Image:
-    return Image.fromarray(_tile(), "RGB")
+def _tile_for(panel_paper: tuple[int, int, int]) -> np.ndarray:
+    return np.clip(_tile() + np.array(panel_paper) - PANEL_PAPER, 0, 255).astype(np.uint8)
 
 
-def paper_texture(width: int, height: int) -> Image.Image:
+def paper_tile(panel_paper: tuple[int, int, int] = PANEL_PAPER) -> Image.Image:
+    return Image.fromarray(_tile_for(panel_paper), "RGB")
+
+
+def paper_texture(
+    width: int,
+    height: int,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
+) -> Image.Image:
     """A subtly textured paper background: soft clouds over a faint grain.
 
     Capped at `LARGEST` on purpose - a strong low-frequency component reads as
     splotches rather than paper.
     """
-    tile = _tile()
+    tile = _tile_for(panel_paper)
     reps = (height // TILE + 1, width // TILE + 1, 1)
     return Image.fromarray(np.tile(tile, reps)[:height, :width], "RGB")
+
+
+def paper_color(panel_paper: tuple[int, int, int], textured: bool) -> tuple[int, int, int]:
+    """Shift the browser paper by the same amount as the flat panel paper."""
+    if not textured:
+        return panel_paper
+    delta = np.array(panel_paper) - PANEL_PAPER
+    rgb = np.clip(np.array(TARGET_PAPER) + delta, 0, 255)
+    return int(rgb[0]), int(rgb[1]), int(rgb[2])
 
 
 def _box_sum(a: np.ndarray, r: int) -> np.ndarray:
@@ -111,12 +139,13 @@ def process_sprite(
     at: tuple[int, int],
     target=None,
     textured: bool = True,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
 ) -> Image.Image:
     """Normalise a scaled RGBA sprite's paper halo to the shared tone and
     feather its edge. Returns a PAD-padded image to paste with its corner at
     `at`. When textured, the halo takes the page's texture under it so its edge
     does not read as an outline; on the flat panel page it stays flat."""
-    target = target or (TARGET_PAPER if textured else PANEL_PAPER)
+    target = target or paper_color(panel_paper, textured)
     arr = np.asarray(sprite).astype(np.int16)
     alpha, rgb = arr[..., 3], arr[..., :3]
     opaque = alpha > 24

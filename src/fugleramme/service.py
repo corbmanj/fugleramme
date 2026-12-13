@@ -170,9 +170,10 @@ def run(config: Config) -> None:
     (config.config_path.parent / "artwork.json").unlink(missing_ok=True)
     status = Status()
     weather_stop = threading.Event()
+    weather_first_fetch = threading.Event()
     threading.Thread(
         target=weather.watch,
-        args=(source, status, lambda: store.get().show_weather, weather_stop),
+        args=(source, status, lambda: store.get().show_weather, weather_stop, weather_first_fetch),
         daemon=True,
     ).start()
 
@@ -218,6 +219,13 @@ def run(config: Config) -> None:
         settings = store.get()
         if _update(status, settings.auto_update):
             return  # new code is checked out; systemd restarts us into it
+        if (
+            (panel is not None or settings.external_panel)
+            and settings.show_weather
+            and not weather_first_fetch.is_set()
+        ):
+            weather_first_fetch.wait(_POLL_SECONDS)
+            continue
         size = settings.oriented(resolution_of(panel, settings.external_panel_size))
         hotspot = status.wifi
         if panel is not None and hotspot is not None and hotspot.up:
@@ -264,17 +272,24 @@ def run(config: Config) -> None:
             )
             if due and test is not None:
                 # The glass's alone: /frame.e6 and /frame.png keep the page.
-                pending = (banded(dither(modes.render(ctx)), ctx.margin, BLACK), settings.rotation)
+                pending = (
+                    banded(dither(modes.render(ctx), ctx.panel_paper), ctx.margin, BLACK),
+                    settings.rotation,
+                )
                 log.info("Showing a margin test on the panel at %dx%d", *size)
                 last_key, last_settings = key, paced
             elif due:
-                panel_image = dither(modes.render(ctx))
+                panel_image = dither(modes.render(ctx), ctx.panel_paper)
                 panel_image.save(config.output_path)
                 log.info("Rendered %s for the panel at %dx%d", ctx.mode, *size)
                 frame = (panel_image, settings.rotation)
                 external = frame
                 if outside != size:
-                    external = (dither(modes.render(replace(ctx, resolution=outside))), frame[1])
+                    outside_context = replace(ctx, resolution=outside)
+                    external = (
+                        dither(modes.render(outside_context), outside_context.panel_paper),
+                        frame[1],
+                    )
                     log.info("Rendered %s for the external panel at %dx%d", ctx.mode, *outside)
                 status.rendered(external)
                 last_key, last_settings, last_render = key, paced, time.monotonic()

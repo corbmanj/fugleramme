@@ -26,7 +26,7 @@ from .page import (
     text_mask,
     trim,
 )
-from .paper import PAD, process_sprite
+from .paper import PAD, PANEL_PAPER, process_sprite
 
 DEFAULT_RESOLUTION = (1600, 1200)
 
@@ -54,12 +54,13 @@ def render_plate(
     perches: Sequence[Path] = (),
     day: int | None = None,
     margin: Edges = NO_MARGIN,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
 ) -> Image.Image:
     """The page for one bird, or the empty perch when there is none to draw."""
     width, height = resolution
-    canvas = blank(resolution, textured)
+    canvas = blank(resolution, textured, panel_paper)
     if art_path is None:
-        draw_perch(canvas, perches, day_ordinal() if day is None else day, textured)
+        draw_perch(canvas, perches, day_ordinal() if day is None else day, textured, panel_paper)
         return canvas
 
     x0, y0, x1, y1 = effective_margin(margin).window(resolution)
@@ -73,7 +74,7 @@ def render_plate(
 
     y = y0 + (y1 - y0 - art.height - caption) // 2
     origin = (x0 + (x1 - x0 - art.width) // 2 - PAD, y - PAD)
-    proc = process_sprite(art, origin, textured=textured)
+    proc = process_sprite(art, origin, textured=textured, panel_paper=panel_paper)
     canvas.paste(proc, origin, proc)
 
     y += art.height

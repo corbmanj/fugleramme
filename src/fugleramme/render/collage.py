@@ -56,7 +56,7 @@ from .page import (
     text_mask,
     trim,
 )
-from .paper import PAD, process_sprite
+from .paper import PAD, PANEL_PAPER, process_sprite
 from .sizes import SIZE_EXPONENT, bird_centre, mass_of, span_ratio
 
 log = logging.getLogger(__name__)
@@ -432,6 +432,7 @@ def render_collage(
     margin: Edges = _DEFAULT_EDGES,
     name_key: bool = False,
     spotlight: str | None = None,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
 ) -> Image.Image:
     """Composite the given (name, image) entries into a tightly packed collage.
 
@@ -444,15 +445,24 @@ def render_collage(
     name_key: with names on, number the birds and list the names in a key.
     spotlight: the entry drawn large in the middle, the rest packed round it.
     """
-    canvas = blank(resolution, textured)
+    canvas = blank(resolution, textured, panel_paper)
 
     kept = [(name, path) for name, path in entries if path is not None]
     if not kept:
-        draw_perch(canvas, perches, day_ordinal(), textured)
+        draw_perch(canvas, perches, day_ordinal(), textured, panel_paper)
         return canvas
     if show_names and name_key:
         _draw_keyed(
-            canvas, kept, textured, font_key, label_size, label_text, layout, margin, spotlight
+            canvas,
+            kept,
+            textured,
+            font_key,
+            label_size,
+            label_text,
+            layout,
+            margin,
+            spotlight,
+            panel_paper,
         )
         return canvas
 
@@ -473,6 +483,7 @@ def render_collage(
         layout,
         margin,
         spotlight=spotlight,
+        panel_paper=panel_paper,
     )
     # Names last: halos feather past the collision mask, so a name drawn inline
     # with the birds would be washed over by the next neighbour.
@@ -498,6 +509,7 @@ def _draw_birds(
     margin: Edges,
     mask_of: _Mask = text_mask,
     spotlight: str | None = None,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
 ) -> tuple[tuple[_Placed, ...], int]:
     """Pack the birds into a `pack` box and draw them at `origin`, `scale`
     times larger, labels reserved but not drawn. Returns the placements and
@@ -542,7 +554,7 @@ def _draw_birds(
         art = _scaled(arts[p.index], max(1, round(p.dim * scale)), flips[p.index])
         at = _at(p.at, scale, origin)
         corner = (at[0] - PAD, at[1] - PAD)
-        proc = process_sprite(art, corner, textured=textured)
+        proc = process_sprite(art, corner, textured=textured, panel_paper=panel_paper)
         canvas.paste(proc, corner, proc)
     return placed, used_px
 
@@ -683,6 +695,7 @@ def _draw_keyed(
     layout: str,
     margin: Edges,
     spotlight: str | None = None,
+    panel_paper: tuple[int, int, int] = PANEL_PAPER,
 ) -> None:
     """The birds with a number each, and their names in a key. The key is fitted
     in pack pixels like the birds, so every output of one page gets one layout."""
@@ -711,6 +724,7 @@ def _draw_keyed(
         NO_MARGIN,
         _figures_box(count),
         spotlight,
+        panel_paper,
     )
     held = next((i for i, (name, _) in enumerate(kept) if name == spotlight), None)
     order = _numbered(placed, bx1 - bx0, by1 - by0, held)

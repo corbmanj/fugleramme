@@ -45,6 +45,7 @@ from ..names import available_styles, image_for, normalize, origin_of, source_of
 from ..render.collage import KEY_LIMIT, NO_LIMIT, RANKINGS
 from ..render.fonts import FONTS, LABEL_SIZES, face, load, needs_shaping
 from ..render.packing import LAYOUTS
+from ..render.paper import PANEL_PAPER_OPTIONS
 from ..settings import (
     DEFAULT_LIMIT,
     LIMIT_CEILING,
@@ -610,6 +611,7 @@ def frame_tab(settings: Settings, panel_size: tuple[int, int], detected: bool) -
         panel_size=picked,
         rotations=[(r, f"{r}° {_ASPECT[r % 180]}") for r in ROTATIONS],
         refreshes=_refreshes(settings),
+        paper_tones=PANEL_PAPER_OPTIONS,
         resolutions=resolutions,
         aspects=[(aspect, aspect) for aspect in WEB_ASPECTS],
     )
