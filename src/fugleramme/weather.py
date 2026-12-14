@@ -93,7 +93,7 @@ def _cpu_temperature(source: Configured) -> float | None:
     value = next(
         (
             payload[key]
-            for key in ("temperature", "temperatureCelsius", "temperature_celsius")
+            for key in ("celsius", "temperature", "temperatureCelsius", "temperature_celsius")
             if key in payload
         ),
         None,
